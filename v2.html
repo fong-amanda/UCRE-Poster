@@ -51,8 +51,11 @@ body{background:var(--canvas);color:var(--ink);overflow:hidden;
 .name{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:76px;letter-spacing:-.015em;line-height:1;margin:0}
 .tagline{font-family:"Newsreader",Georgia,serif;font-size:23px;line-height:1.3;margin:12px 0 0;color:var(--muted);white-space:nowrap}
 .team{text-align:right;font-size:16px;line-height:1.7}
-.team a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
-.team a:hover{border-bottom-color:var(--flag);color:var(--flag)}
+.team strong{display:block;margin-bottom:4px}
+.roster{display:grid;grid-template-columns:auto auto;column-gap:16px;align-items:baseline;justify-content:end}
+.roster span{text-align:right}
+.roster a{text-align:left;font-size:14px;color:var(--muted);text-decoration:none;font-variant-numeric:tabular-nums;transition:color .2s}
+.roster a:hover{color:var(--flag);text-decoration:underline;text-underline-offset:3px}
 .team .muted{font-size:14px}
 .cols{display:grid;grid-template-columns:380px 1fr;gap:54px}
 .side{border-right:1px solid var(--rule);padding-right:40px}
@@ -173,6 +176,7 @@ blockquote.one{margin-top:18px}
 .cols > .side,.cols > main{display:flex;flex-direction:column;gap:24px;min-width:0}
 .cols > .side{gap:28px}
 .cols > main{justify-content:space-between}
+.sec-group{display:flex;flex-direction:column;gap:48px}
 .cols > .side > .sec,.cols > main > .sec{margin-bottom:0}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:24px}
 .team-logo{display:flex;align-items:center;gap:6px;flex:none;color:var(--ink)}
@@ -194,24 +198,28 @@ blockquote.one{margin-top:18px}
         <p class="tagline">The effect of flagging edits on the experience of using AI for resume drafting.</p>
       </div>
       <div class="team">
-        <strong>Team Resumators</strong><br>
-        <span>Wes Phipps</span><br>
-        <span>Amanda Fong</span><br>
-        <span>Vivian Lee</span><br>
-        <span>John Du</span><br>
+        <strong>Team Resumators</strong>
+        <div class="roster">
+          <span>Wes Phipps</span><a href="mailto:wphipps@andrew.cmu.edu">wphipps@andrew.cmu.edu</a>
+          <span>Amanda Fong</span><a href="mailto:amandafo@andrew.cmu.edu">amandafo@andrew.cmu.edu</a>
+          <span>Vivian Lee</span><a href="mailto:vlee4@andrew.cmu.edu">vlee4@andrew.cmu.edu</a>
+          <span>John Du</span><a href="mailto:johndu@andrew.cmu.edu">johndu@andrew.cmu.edu</a>
+        </div>
       </div>
     </header>
 
     <div class="cols">
      <aside class="side">
-      <section class="sec" data-stop="Problem" tabindex="0">
+      <div class="sec sec-group" data-stop="Problem and research question" tabindex="0">
+      <section>
         <h2>Problem</h2>
         <p class="problem-copy">Gemini should be saving us time on our resumes, but frequent <em>AI hallucinations</em> just shift the time that we spend writing to time that we spend editing.</p>
       </section>
-      <section class="sec" data-stop="Research Question" tabindex="0">
+      <section>
         <h2>Research Question</h2>
         <p class="research-query">How might we help job seekers using AI to write their resumes ensure the final content <em>accurately and honestly</em> represents their <strong>real experiences</strong>?</p>
       </section>
+      </div>
 
       <section class="sec" data-stop="Methods" tabindex="0">
         <h2>Methods</h2>
