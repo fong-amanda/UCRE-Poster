@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nudging the Narrative: Team Resumators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#F5F7FB; --glow1:rgba(120,160,255,.38); --glow2:rgba(170,140,255,.28);
+  --paper:#FFFFFF; --ink:#1F2328; --muted:#5D6470; --rule:#DADFE8;
+  --flag:#3B6FE0; --flag2:#8A5CF6; --flagbg:#EAF0FF; --flagbg2:#F1ECFF;
+  --keep:#1E7F52; --revert:#B83A33; --ctrl:#FFFFFF; --ctrlborder:#D7DCE6;
+  --shadow:0 30px 80px rgba(40,60,120,.14);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --canvas:#11141B; --glow1:rgba(80,120,255,.30); --glow2:rgba(140,100,255,.22);
+    --paper:#1B1F28; --ink:#E7EAF0; --muted:#A0A8B6; --rule:#323848;
+    --flag:#7EA2FF; --flag2:#B394FF; --flagbg:#22304F; --flagbg2:#2C2550;
+    --keep:#5BC892; --revert:#F08078; --ctrl:#1F2430; --ctrlborder:#363D4D;
+    --shadow:0 30px 80px rgba(0,0,0,.45); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --canvas:#11141B; --glow1:rgba(80,120,255,.30); --glow2:rgba(140,100,255,.22);
+  --paper:#1B1F28; --ink:#E7EAF0; --muted:#A0A8B6; --rule:#323848;
+  --flag:#7EA2FF; --flag2:#B394FF; --flagbg:#22304F; --flagbg2:#2C2550;
+  --keep:#5BC892; --revert:#F08078; --ctrl:#1F2430; --ctrlborder:#363D4D;
+  --shadow:0 30px 80px rgba(0,0,0,.45); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--canvas);color:var(--ink);overflow:hidden;
+  font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none}
+.stage::before{content:"";position:absolute;inset:-20%;pointer-events:none;
+  background:radial-gradient(40% 35% at 40% 55%,var(--glow1),transparent 70%),radial-gradient(30% 30% at 62% 42%,var(--glow2),transparent 70%);
+  filter:blur(20px)}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content}
+.board{display:flex;gap:70px;align-items:flex-start;padding:10px}
+
+/* resume page */
+.paper{width:1180px;background:var(--paper);box-shadow:var(--shadow);border-radius:4px;padding:64px 70px 56px}
+.head{border-bottom:3px solid var(--ink);padding-bottom:22px;margin-bottom:30px;display:grid;grid-template-columns:1fr auto;gap:30px;align-items:end}
+.name{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:76px;letter-spacing:-.015em;line-height:1;margin:0}
+.tagline{font-family:"Newsreader",Georgia,serif;font-size:23px;line-height:1.3;margin:12px 0 0;color:var(--muted);white-space:nowrap}
+.team{text-align:right;font-size:16px;line-height:1.7}
+.team a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+.team a:hover{border-bottom-color:var(--flag);color:var(--flag)}
+.team .muted{font-size:14px}
+.cols{display:grid;grid-template-columns:380px 1fr;gap:54px}
+.side{border-right:1px solid var(--rule);padding-right:40px}
+h2{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:30px;margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.sec{margin:0 -12px 34px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:background .3s}
+.sec:hover{background:color-mix(in srgb,var(--flagbg) 45%,transparent)}
+.sec.on{background:transparent;cursor:default}
+p,li{font-size:18px;line-height:1.5;margin:0}
+p+p{margin-top:10px}
+ul{margin:0;padding-left:20px}
+li+li{margin-top:6px}
+.muted{color:var(--muted)}
+.lead{font-family:"Newsreader",Georgia,serif;font-size:24px;line-height:1.38}
+
+/* problem example */
+.example{margin-top:16px;border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
+.example .cap{font-size:14px;color:var(--muted);margin-bottom:8px}
+.example .txt{font-size:19px;line-height:1.5}
+.example .hid{transition:background .4s,border-color .4s;border-bottom:2px solid transparent;padding:0 2px;border-radius:3px}
+.example.revealed .hid{background:linear-gradient(90deg,var(--flagbg),var(--flagbg2));border-bottom-color:var(--flag)}
+.smallbtn{font:500 14px/1 "Instrument Sans",system-ui,sans-serif;color:var(--flag);background:var(--paper);
+  border:1px solid color-mix(in srgb,var(--flag) 45%,transparent);border-radius:999px;padding:8px 13px;cursor:pointer;margin-top:12px}
+
+/* methods */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 32px;text-align:center}
+.stat b{display:block;font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:52px;line-height:1}
+.stat span{font-size:14px;color:var(--muted);line-height:1.3;display:block;margin-top:4px}
+ol.flow{list-style:none;padding:0;margin:12px 0 0;counter-reset:f}
+ol.flow li{counter-increment:f;display:grid;grid-template-columns:30px 1fr;gap:8px;font-size:17px;margin-top:8px}
+ol.flow li::before{content:counter(f);width:26px;height:26px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.thumb{margin-top:14px;width:100%;border-radius:6px;border:1px solid var(--rule);display:block}
+
+/* quotes */
+.quotes{display:grid;gap:18px}
+blockquote{margin:0;padding-left:16px;border-left:3px solid var(--flag)}
+blockquote p{font-family:"Newsreader",Georgia,serif;font-size:23px;line-height:1.35}
+blockquote cite{font-style:normal;font-size:14px;color:var(--muted);display:block;margin-top:4px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+
+/* insights */
+.ins{display:grid;grid-template-columns:1fr;gap:4px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.ins:last-child{border-bottom:none}
+.flagged{font-family:"Newsreader",Georgia,serif;font-size:23px;line-height:1.35;font-weight:500}
+.flagged mark{color:inherit;background:linear-gradient(90deg,var(--flagbg),var(--flagbg2));box-decoration-break:clone;-webkit-box-decoration-break:clone;
+  padding:1px 5px;border-radius:3px;border-bottom:2px solid var(--flag)}
+.so{font-size:17px;color:var(--muted)}
+.so strong{color:var(--ink);font-weight:600}
+
+/* solution demo */
+.demo{margin-top:14px;border:1px solid var(--rule);border-radius:10px;padding:18px 20px}
+.demo-intro{margin-top:18px}
+.demo h3{margin:0 0 8px;font-size:18px}
+.demo-original-label{color:var(--muted);font-size:14px;font-weight:600}
+.demo-intro .line{min-height:0;margin-top:4px}
+.line{font-size:20px;line-height:1.5;min-height:60px}
+.line mark{background:linear-gradient(90deg,var(--flagbg),var(--flagbg2));color:inherit;padding:0 4px;border-radius:3px;border-bottom:2px solid var(--flag)}
+.line .kept{background:none;border-bottom:2px solid var(--keep)}
+.btns,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btns button,.chips button{font:500 15px/1 "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  border:1px solid var(--ctrlborder);border-radius:999px;padding:10px 15px;cursor:pointer}
+.btns button:hover,.chips button:hover{border-color:var(--flag)}
+.btns .k{color:var(--keep);border-color:color-mix(in srgb,var(--keep) 45%,transparent)}
+.btns .r{color:var(--revert);border-color:color-mix(in srgb,var(--revert) 45%,transparent)}
+.btns .w{color:var(--flag);border-color:color-mix(in srgb,var(--flag) 45%,transparent)}
+.chips{display:none}.chips.show{display:flex}
+.chips span{font-size:15px;color:var(--muted)}
+.status{font-size:15px;color:var(--muted);margin-top:10px;min-height:22px}
+.reset{background:none;border:none;color:var(--muted);font:500 15px "Instrument Sans",sans-serif;text-decoration:underline;cursor:pointer;padding:0;margin-left:4px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.choices div{font-size:16px;line-height:1.4}
+.choices strong{display:block;font-size:17px;margin-bottom:2px}
+.choices .c1 strong{color:var(--keep)}.choices .c2 strong{color:var(--revert)}.choices .c3 strong{color:var(--flag)}
+.foot{margin-top:16px;padding-top:9px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
+
+/* attachments */
+.attach{display:flex;flex-direction:column;gap:40px;width:1100px}
+.doc{background:var(--paper);box-shadow:var(--shadow);border-radius:4px;padding:26px 28px;cursor:pointer}
+.doc.on{cursor:default}
+.doc h3{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:26px;margin:0 0 4px}
+.doc p{font-size:16px;color:var(--muted);margin:0 0 14px}
+.doc img{width:100%;display:block;border-radius:4px;border:1px solid var(--rule);background:#fff}
+
+button:focus-visible,.sec:focus-visible,.doc:focus-visible,a:focus-visible{outline:2px solid var(--flag);outline-offset:3px}
+
+.controls{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:4px;background:var(--ctrl);border:1px solid var(--ctrlborder);border-radius:999px;
+  padding:6px;box-shadow:0 8px 30px rgba(20,30,60,.12);z-index:5;max-width:calc(100% - 24px)}
+.controls button{font:500 14px/1 "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:transparent;border:none;border-radius:999px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.controls button:hover{background:color-mix(in srgb,var(--flagbg) 70%,transparent)}
+.controls .now{font-size:13px;color:var(--muted);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.hint{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:13px;color:var(--muted);z-index:5;transition:opacity .6s;text-align:center;padding:0 12px;width:max-content;max-width:90%}
+@media (max-width:600px){.controls .now{display:none}}
+.stats8{display:grid;gap:14px}
+.num{font-family:"Newsreader",Georgia,serif;font-size:46px;line-height:1;color:var(--flag)}
+.num span{font-size:22px;color:var(--muted)}
+.dots{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 6px}
+.dots span{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;color:var(--muted);font-size:11px;font-weight:600}
+.dots span.f{background:linear-gradient(135deg,var(--flag),var(--flag2));border-color:transparent;color:white}
+.srow p{font-size:18px;line-height:1.35}
+.src{font-size:12px;color:var(--muted);margin-top:2px}
+blockquote.one{margin-top:18px}
+.affinity{cursor:zoom-in}
+.affinity.on{cursor:default}
+.affinity:focus-visible{outline:2px solid var(--flag);outline-offset:3px}
+.affinity h3{font-family:"Newsreader",Georgia,serif;font-size:23px;margin:0 0 24px}
+.sticky-board{position:relative;aspect-ratio:1118 / 968;container-type:inline-size}
+.sticky{position:absolute;background:#a6d9fa;color:#20252b;box-shadow:0 .15cqw .25cqw #0002;padding:1.05cqw;font:400 2.23cqw/1.45 Arial,sans-serif;letter-spacing:-.055cqw}
+.sticky small{position:absolute;bottom:1.05cqw;font-size:.62cqw;letter-spacing:0;opacity:.62}
+.sticky.green{background:#b0edbf;padding:2.1cqw}
+.sticky.green small{bottom:2.1cqw;font-size:1.25cqw}
+.sticky.pink{background:#fba8d5}
+.sticky.yellow{background:#ffe296;padding:.45cqw;font-size:.92cqw;letter-spacing:0}
+.sticky.yellow small{bottom:.45cqw;font-size:.33cqw}
+.ins{position:relative;padding-left:58px;min-height:55px}
+.ins-icon{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;color:var(--flag)}
+.research-query{border-left:3px solid var(--flag);padding-left:14px}
+.problem-copy em,.research-query em{font-family:"Newsreader",Georgia,serif;font-size:1.12em;color:var(--flag)}
+.cols > .side,.cols > main{display:flex;flex-direction:column;gap:24px;min-width:0}
+.cols > .side{gap:28px}
+.cols > main{justify-content:space-between}
+.cols > .side > .sec,.cols > main > .sec{margin-bottom:0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.team-logo{display:flex;align-items:center;gap:6px;flex:none;color:var(--ink)}
+.team-logo svg{display:block;flex:none}
+.logo-name{font-size:17px;line-height:.97;font-weight:800;letter-spacing:-.055em}
+.logo-name small{display:block;font-size:8px;letter-spacing:.13em;margin-bottom:3px}
+.logo-tag{color:var(--muted);font-size:6px;letter-spacing:.045em;font-weight:700;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+ <div class="world" id="world">
+  <div class="board" id="board">
+   <article class="paper" id="paper" aria-label="Team Resumators research poster">
+
+    <header class="head sec" data-stop="Title and team" tabindex="0">
+      <div>
+        <h1 class="name">Nudging the Narrative</h1>
+        <p class="tagline">The effect of flagging edits on the experience of using AI for resume drafting.</p>
+      </div>
+      <div class="team">
+        <strong>Team Resumators</strong><br>
+        <span>Wes Phipps</span><br>
+        <span>Amanda Fong</span><br>
+        <span>Vivian Lee</span><br>
+        <span>John Du</span><br>
+      </div>
+    </header>
+
+    <div class="cols">
+     <aside class="side">
+      <section class="sec" data-stop="Problem" tabindex="0">
+        <h2>Problem</h2>
+        <p class="problem-copy">Gemini should be saving us time on our resumes, but frequent <em>AI hallucinations</em> just shift the time that we spend writing to time that we spend editing.</p>
+      </section>
+      <section class="sec" data-stop="Research Question" tabindex="0">
+        <h2>Research Question</h2>
+        <p class="research-query">How might we help job seekers using AI to write their resumes ensure the final content <em>accurately and honestly</em> represents their <strong>real experiences</strong>?</p>
+      </section>
+
+      <section class="sec" data-stop="Methods" tabindex="0">
+        <h2>Methods</h2>
+        <div class="stats" aria-label="Participant breakdown">
+          <div class="stat"><b>3</b><span>working professionals</span></div>
+          <div class="stat"><b>4</b><span>graduate students</span></div>
+          <div class="stat"><b>1</b><span>undergraduate</span></div>
+        </div>
+        <ol class="flow">
+          <li>Added 5 harmful and 3 helpful AI edits to each person’s own resume</li>
+          <li>Reviewed it unflagged, thinking aloud</li>
+          <li>Reviewed it again with every edit flagged</li>
+          <li>Synthesized notes into affinity and journey maps</li>
+        </ol>
+      </section>
+      <section class="sec affinity" data-stop="Affinity Diagram" tabindex="0" aria-label="Affinity Diagram">
+          <h3>Affinity Diagram</h3>
+          <div class="sticky-board">
+            <div class="sticky green" style="left:28.6225%;top:0.4132%;width:42.9338%;height:28.6157%"><div>While some users recognizes AI can be<br>helpful, they seek a more collaborative<br>approach that allows them to remain in<br>control while also being more efficient.<br>Other users don’t seem to care though.</div><small>Wes Phipps</small></div>
+            <div class="sticky pink" style="left:16.8157%;top:30.7851%;width:21.4669%;height:15.0826%"><div>I prefer the flagged<br>version of the<br>resume</div><small>Wes Phipps</small></div>
+            <div class="sticky pink" style="left:59.8390%;top:30.7851%;width:28.6225%;height:19.9380%"><div>I want my partnership<br>with AI to be collaborative<br>rather than AI just doing<br>everything for me</div><small>Wes Phipps</small></div>
+            <div class="sticky blue" style="left:5.1878%;top:47.5207%;width:21.3775%;height:22.6240%"><div>The flags make me<br>feel comfortable<br>and make the<br>process feel<br>interactive for me</div><small>Wes Phipps</small></div>
+            <div class="sticky blue" style="left:27.6386%;top:47.5207%;width:21.4669%;height:18.9050%"><div>I wanted to follow<br>up on AI<br>suggestions with<br>additional checks</div><small>Wes Phipps</small></div>
+            <div class="sticky blue" style="left:51.9678%;top:52.5826%;width:21.3775%;height:15.1860%"><div>The flags give me a<br>sense of power and<br>control</div><small>Wes Phipps</small></div>
+            <div class="sticky blue" style="left:75.6708%;top:52.5826%;width:21.4669%;height:22.6240%"><div>I find AI<br>suggestions helpful<br>but need to<br>selectively accept/<br>reject them</div><small>john</small></div>
+            <div class="sticky yellow" style="left:5.1878%;top:72.5207%;width:9.3023%;height:12.9132%"><div>P3-19-Participant<br>mentioned the<br>flagged resume feel<br>more comfortable<br>using AI as being<br>informed of<br>changes</div><small>john</small></div>
+            <div class="sticky yellow" style="left:16.2791%;top:72.5207%;width:9.3918%;height:11.3636%"><div>P1-16-The<br>participant<br>appreciated having<br>a more interactive<br>experience with the<br>flagged resume</div><small>john</small></div>
+            <div class="sticky yellow" style="left:5.1878%;top:87.8099%;width:9.3023%;height:8.2645%"><div>P3-18-The<br>participant felt more<br>detail-oriented with<br>the flagged resume</div><small>john</small></div>
+            <div class="sticky yellow" style="left:27.4597%;top:69.5248%;width:9.3023%;height:14.4628%"><div>G1-8-The<br>participant<br>expressed they<br>would go deeper<br>into the research by<br>clicking on links and<br>things the AI<br>provides</div><small>john</small></div>
+            <div class="sticky yellow" style="left:38.3721%;top:69.8347%;width:9.3023%;height:12.9132%"><div>P2-7-The<br>participant stressed<br>that they want to<br>view the AI changes<br>side-by-side with<br>their own version of<br>the resume</div><small>john</small></div>
+            <div class="sticky yellow" style="left:51.9678%;top:70.1446%;width:9.3023%;height:12.9132%"><div>G1-23-The<br>participant felt like<br>the flags let them<br>judge if the AI<br>changes were good<br>or bad - it made<br>them feel in control</div><small>john</small></div>
+            <div class="sticky yellow" style="left:62.1646%;top:70.1446%;width:11.4490%;height:11.7769%"><div>G1-27-The participant<br>expressed a sense of<br>power and freedom in<br>being able to accept or<br>deny changes in the<br>flagged version</div><small>john</small></div>
+            <div class="sticky yellow" style="left:51.9678%;top:84.8140%;width:9.3023%;height:12.9132%"><div>P1-9-The<br>participant felt the<br>flagged version<br>made it easier to<br>make decisions<br>about the AI’s<br>changes</div><small>john</small></div>
+            <div class="sticky yellow" style="left:62.1646%;top:83.8843%;width:11.1807%;height:12.9132%"><div>P3-20-The participant<br>felt like the flagged<br>resume put her more<br>in control of the<br>process</div><small>john</small></div>
+            <div class="sticky yellow" style="left:75.4919%;top:77.6860%;width:9.3023%;height:19.1116%"><div>U1-12-The<br>participant noted<br>that AI can be<br>helpful but admits<br>that sometimes it’s<br>too much, so it<br>requires a choice<br>between what she<br>wants to pick and<br>choose between<br>suggestions</div><small>Vivian</small></div>
+            <div class="sticky yellow" style="left:86.5832%;top:77.6860%;width:9.3023%;height:11.3636%"><div>G3-15-Participant<br>followed a rule of<br>cutting anything<br>they didn't feel they<br>could explain in the<br>interview</div><small>Vivian</small></div>
+          </div>
+      </section>
+     </aside>
+
+     <main>
+      <section class="sec" data-stop="Evidence" tabindex="0">
+        <h2>Evidence</h2>
+        <div class="stats8">
+          <div class="srow"><div class="dots" role="img" aria-label="Participants: G1, P1, P3, U1"><span class="f">P1</span><span class="f">P3</span><span class="f">G1</span><span class="f">U1</span><span></span><span></span><span></span><span></span></div><p>The flags give me a sense of power and control</p></div>
+          <div class="srow"><div class="dots" role="img" aria-label="Participants: G1, G2, G3, G4, P2, P3, U1"><span class="f">P2</span><span class="f">P3</span><span class="f">G1</span><span class="f">G2</span><span class="f">G3</span><span class="f">G4</span><span class="f">U1</span><span></span></div><p>Flagging makes it easier to notice AI changes</p></div>
+          <div class="srow"><div class="dots" role="img" aria-label="Participants: G1, G3, G4, P2, U1"><span class="f">P2</span><span class="f">G1</span><span class="f">G3</span><span class="f">G4</span><span class="f">U1</span><span></span><span></span><span></span></div><p>I don’t want to just take AI on its word but want to follow up with human evaluation and judgment</p></div>
+          <div class="srow"><div class="dots" role="img" aria-label="Participants: G2, G3, P1, P2"><span class="f">P1</span><span class="f">P2</span><span class="f">G2</span><span class="f">G3</span><span></span><span></span><span></span><span></span></div><p>The flagged version altered the way I read the resume</p></div>
+          <div class="srow"><div class="dots" role="img" aria-label="Participants: P1, P3"><span class="f">P1</span><span class="f">P3</span><span></span><span></span><span></span><span></span><span></span><span></span></div><p>The flags made the process feel more comfortable and interactive</p></div>
+        </div>
+      </section>
+
+      <section class="sec" data-stop="Insights and implications" tabindex="0">
+        <h2>Insights and implications</h2>
+        <div class="ins">
+          <div class="flagged"><mark>Users want less effort without losing control.</mark></div>
+          <svg class="ins-icon" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h24M4 15h24M4 24h24"/><g fill="var(--paper)"><circle cx="10" cy="6" r="3"/><circle cx="22" cy="15" r="3"/><circle cx="14" cy="24" r="3"/></g></svg>
+        </div>
+        <div class="ins">
+          <div class="flagged"><mark>Flagging helps users quickly detect AI hallucinations and identify AI modifications.</mark></div>
+          <svg class="ins-icon" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 28V4c6-4 11 5 18 0v13c-7 5-12-4-18 0"/></svg>
+        </div>
+        <div class="ins">
+          <div class="flagged"><mark>Both applicants and employers want resumes to be strong and authentic.</mark></div>
+          <svg class="ins-icon" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24c1-4 2-13 5-19 1-2 4-3 6-2l3 2-1 4-5-1-1 10c2-3 5-4 8-2 2-3 6-3 9 0 2 2 3 6 1 9-4 4-10 5-16 4-4 0-7-2-9-5z"/><path d="M12 8l2-2m-4 12 1 3m5 1c2-3 6-4 9-2"/></svg>
+        </div>
+      </section>
+
+      <section class="sec" data-stop="Solution" tabindex="0">
+        <h2>Solution</h2>
+        <p>Flag every AI edit and give the user three choices.</p>
+        <div class="choices">
+          <div class="c1"><strong>Keep change</strong>Accept the edit as written.</div>
+          <div class="c2"><strong>Revert to original</strong>Restore their own wording.</div>
+          <div class="c3"><strong>Keep working on it</strong>Say what’s wrong, and AI reworks just that.</div>
+        </div>
+        <div class="demo-intro">
+          <div class="demo-original-label">Original</div>
+          <p class="line" id="original-line"></p>
+        </div>
+        <div class="demo">
+          <h3>Try it</h3>
+          <div class="line" id="line"></div>
+          <div class="btns" id="btns">
+            <button class="k" type="button" data-act="keep">Keep change</button>
+            <button class="r" type="button" data-act="revert">Revert to original</button>
+            <button class="w" type="button" data-act="work">Keep working on it</button>
+          </div>
+          <div class="chips" id="chips">
+            <span>What’s wrong?</span>
+            <button type="button" data-why="acc">Not accurate</button>
+            <button type="button" data-why="voice">Doesn’t sound like me</button>
+            <button type="button" data-why="gen">Too generic</button>
+          </div>
+          <div class="status" id="status" aria-live="polite"></div>
+        </div>
+      </section>
+     </main>
+    </div>
+    <footer class="foot">
+      <span>Team Resumators, User-Centered Research and Evaluation, Carnegie Mellon University</span>
+      <div class="team-logo" role="img" aria-label="The Resumators — Humans &amp; AI. Crafting authenticity.">
+        <svg viewBox="0 0 100 100" width="36" height="36" aria-hidden="true">
+          <defs>
+            <linearGradient id="logo-orbit" x1="0" y1="1" x2="1" y2="0">
+              <stop stop-color="#3976d3"/>
+              <stop offset=".6" stop-color="#69d4dc"/>
+              <stop offset="1" stop-color="#a584ef"/>
+            </linearGradient>
+          </defs>
+          <path fill="#173359" d="M49 5C23 5 7 23 7 46c0 15 9 23 12 33l-1 7c14 1 25 7 34 13l2-13h11c6 0 9-3 9-8v-8l8-3c3-1 3-3 1-6l-8-12v-5C75 23 66 5 49 5Z"/>
+          <g fill="none" stroke="#b8e8ff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M31 63V24a4 4 0 0 1 4-4h19l11 11v28a4 4 0 0 1-4 4H31Z M54 20v11h11"/>
+            <path d="M39 30h8m-4 9h13m-13 8h13m-13 8h9m-14-16h.1m-.1 8h.1m-.1 8h.1"/>
+          </g>
+          <path d="M23 45C8 59 11 69 24 68c18-1 41-21 63-51" fill="none" stroke="#173359" stroke-width="9" stroke-linecap="round"/>
+          <path d="M23 45C8 59 11 69 24 68c18-1 41-21 63-51" fill="none" stroke="url(#logo-orbit)" stroke-width="5.5" stroke-linecap="round"/>
+          <path fill="url(#logo-orbit)" d="m74 15 22-8-4 23-6-9-12-6Z"/>
+        </svg>
+        <div aria-hidden="true">
+          <div class="logo-name"><small>THE</small>RESUMATORS</div>
+          <div class="logo-tag">HUMANS &amp; AI. CRAFTING AUTHENTICITY.</div>
+        </div>
+      </div>
+    </footer>
+   </article>
+
+  </div>
+ </div>
+
+ <div class="hint" id="hint">Use the arrow keys or Next to move through the poster. Click any section to zoom in.</div>
+ <nav class="controls" aria-label="Poster controls">
+   <button id="prev" type="button" aria-label="Previous section">‹ Back</button>
+   <button id="ov" type="button">Overview</button>
+   <span class="now" id="now" aria-live="polite"></span>
+   <button id="next" type="button" aria-label="Next section">Next ›</button>
+ </nav>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage'),world=document.getElementById('world'),board=document.getElementById('board');
+  var stops=[null].concat([].slice.call(document.querySelectorAll('[data-stop]')));
+  var idx=0,nowEl=document.getElementById('now'),hint=document.getElementById('hint');
+  function rel(el){var x=0,y=0,n=el;while(n&&n!==world){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent;}return{x:x,y:y,w:el.offsetWidth,h:el.offsetHeight};}
+  var cameraAnimation;
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function frame(el){
+    var old = world.getBoundingClientRect();
+    var stageBox = stage.getBoundingClientRect();
+    var oldScale = old.width / world.offsetWidth;
+    if (cameraAnimation) cameraAnimation.cancel();
+    world.style.zoom = '1';
+    var vw = stage.clientWidth, vh = stage.clientHeight - 74;
+    var r = rel(el || board), pad = el ? .86 : .95;
+    var scale = Math.min(vw * pad / r.w, vh * pad / r.h);
+    if (el && !el.matches('.affinity')) scale = Math.min(scale, 2.4);
+    var tx = vw / 2 - (r.x + r.w / 2) * scale;
+    var ty = vh / 2 + 6 - (r.y + r.h / 2) * scale;
+    var target = 'translate(' + tx / scale + 'px,' + ty / scale + 'px)';
+    var hadFrame = Boolean(world.style.transform);
+    world.style.zoom = scale;
+    world.style.transform = target;
+    if (hadFrame && !reducedMotion.matches){
+      var from = 'translate(' + (old.left - stageBox.left) / scale + 'px,' +
+        (old.top - stageBox.top) / scale + 'px) scale(' + oldScale / scale + ')';
+      cameraAnimation = world.animate([{transform:from},{transform:target}], {
+        duration:850,easing:'cubic-bezier(.65,0,.25,1)'
+      });
+    }
+  }
+  function go(i){
+    idx=(i+stops.length)%stops.length;
+    var el=stops[idx];
+    stops.forEach(function(s){if(s)s.classList.toggle('on',s===el);});
+    frame(el);
+    nowEl.textContent=el?el.getAttribute('data-stop'):'';
+    if(idx>0)hint.style.opacity='0';
+  }
+  document.getElementById('next').onclick=function(){go(idx+1);};
+  document.getElementById('prev').onclick=function(){go(idx-1);};
+  document.getElementById('ov').onclick=function(){go(0);};
+  document.addEventListener('keydown',function(e){
+    if(e.target.closest&&e.target.closest('button,a'))return;
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(idx+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(idx-1);}
+    else if(e.key==='Escape'||e.key==='Home'){go(0);}
+  });
+  stops.forEach(function(s,i){if(!s)return;
+    s.addEventListener('click',function(e){if(e.target.closest('button,a'))return;if(e.target.closest('[data-stop]')!==s)return;if(stops[idx]!==s)go(i);});
+    s.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target===s)go(i);});
+  });
+  window.addEventListener('resize',function(){frame(stops[idx]);});
+
+
+  var line=document.getElementById('line'),chips=document.getElementById('chips'),status=document.getElementById('status'),btns=document.getElementById('btns');
+  var ORIGINAL='Helped build homes and coordinated volunteer shifts on weekends.';
+  document.getElementById('original-line').textContent=ORIGINAL;
+  var AI='<mark>Spearheaded construction efforts</mark> and <mark>coordinated 200+ volunteers</mark> across weekend builds.';
+  var FIX={
+    acc:['Helped build homes and <mark>coordinated weekend volunteer shifts</mark>.','Removed the invented “200+ volunteers.” How many did you actually coordinate?'],
+    voice:['Helped build homes and <mark>organized weekend shifts for volunteers</mark>.','Used simpler wording while keeping the same experience.'],
+    gen:['Helped build <mark>three homes</mark> and coordinated volunteer shifts on weekends.','Swapped buzzwords for a specific detail. Edit it to match your experience.']
+  };
+  function reset(){line.innerHTML=AI;chips.classList.remove('show');btns.style.display='flex';status.textContent='';}
+  function done(msg){btns.style.display='none';chips.classList.remove('show');
+    status.innerHTML=msg+' <button class="reset" type="button">Try again</button>';status.querySelector('.reset').onclick=reset;}
+  btns.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-act');
+    if(a==='keep'){line.innerHTML=AI.replace(/<mark>/g,'<mark class="kept">');done('Changes kept.');}
+    else if(a==='revert'){line.textContent=ORIGINAL;done('Reverted to your original wording.');}
+    else{chips.classList.add('show');status.textContent='';}
+  });
+  chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var f=FIX[b.getAttribute('data-why')];line.innerHTML=f[0];done(f[1]);});
+  reset();
+
+  var imgs=[].slice.call(document.images),left=imgs.length;
+  imgs.forEach(function(im){if(im.complete){if(--left===0)go(idx);}else im.addEventListener('load',function(){if(--left===0)go(idx);});});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){go(idx);});
+  go(0);
+})();
+</script>
+</body>
+</html>
